@@ -1,0 +1,6 @@
+{
+  "watch": ["Shop.API/src", "Shop.Admin/src"],
+  "ext": "ts,ejs",
+  "exec": "ts-node --transpile-only Shop.API/src/app.ts",
+  "ignore": ["node_modules", "Shop.Client"]
+}

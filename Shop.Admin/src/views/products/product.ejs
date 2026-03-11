@@ -1,0 +1,202 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="/admin/products" class="text-decoration-none">Products</a></li>
+      <li class="breadcrumb-item active"><%= product.title %></li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="/admin/products" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+    <form method="POST" action="/admin/products/<%= product.product_id %>/delete"
+          onsubmit="return confirm('Delete this product?')">
+      <button class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-trash me-1"></i>Delete
+      </button>
+    </form>
+  </div>
+</div>
+
+<% if (success) { %>
+<div class="alert alert-success alert-dismissible fade show py-2 mb-3" role="alert">
+  <i class="bi bi-check-circle me-1"></i>Changes saved successfully.
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (error) { %>
+<div class="alert alert-danger alert-dismissible fade show py-2 mb-3" role="alert">
+  <i class="bi bi-exclamation-circle me-1"></i><%= error %>
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+
+<form method="POST" action="/admin/products/<%= product.product_id %>">
+  <div class="row g-4">
+
+    <!-- ── Left Column: Product Fields ───────────────────────────── -->
+    <div class="col-lg-8">
+
+      <!-- Basic Info -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold py-3">
+          <i class="bi bi-info-circle me-2"></i>Product Details
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label">Product ID</label>
+            <input type="text" class="form-control form-control-sm bg-light" value="<%= product.product_id %>" readonly />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="title">Title <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="title" name="title"
+                   value="<%= product.title %>" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3"><%= product.description || '' %></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="price">Price</label>
+            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0"
+                   value="<%= product.price !== null ? product.price : '' %>" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold py-3">
+          <i class="bi bi-images me-2"></i>Images
+          <span class="badge bg-secondary ms-1"><%= images.length %></span>
+        </div>
+        <div class="card-body">
+          <% if (images.length > 0) { %>
+          <div class="row g-2 mb-3">
+            <% images.forEach(img => { %>
+            <div class="col-md-4">
+              <div class="border rounded p-2 text-center position-relative">
+                <img src="<%= img.url %>" alt="Image" class="img-fluid rounded mb-2"
+                     style="max-height:120px; object-fit:cover; width:100%"
+                     onerror="this.src='https://picsum.photos/200/150?grayscale'" />
+                <div class="form-check d-flex justify-content-center gap-2 align-items-center">
+                  <input class="form-check-input" type="checkbox" name="deleteImages"
+                         value="<%= img.image_id %>" id="img-<%= img.image_id %>">
+                  <label class="form-check-label text-danger small" for="img-<%= img.image_id %>">
+                    Mark to remove
+                  </label>
+                </div>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+          <% } else { %>
+          <p class="text-muted small mb-2">No images yet.</p>
+          <% } %>
+          <div>
+            <label class="form-label small">Add Image URL</label>
+            <input type="url" class="form-control form-control-sm" name="newImageUrl"
+                   placeholder="https://example.com/image.jpg" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold py-3">
+          <i class="bi bi-chat-dots me-2"></i>Comments
+          <span class="badge bg-secondary ms-1"><%= comments.length %></span>
+        </div>
+        <div class="card-body p-0">
+          <% if (comments.length === 0) { %>
+          <p class="text-muted small m-3">No comments yet.</p>
+          <% } %>
+          <% comments.forEach(comment => { %>
+          <div class="d-flex align-items-start gap-3 border-bottom p-3">
+            <input type="checkbox" class="form-check-input mt-1 flex-shrink-0"
+                   name="deleteComments" value="<%= comment.comment_id %>">
+            <div class="flex-grow-1">
+              <div class="d-flex gap-2 flex-wrap">
+                <strong class="small"><%= comment.title || '—' %></strong>
+                <span class="text-muted small"><%= comment.email || '' %></span>
+              </div>
+              <div class="text-muted small mt-1"><%= comment.body || '' %></div>
+            </div>
+            <label class="text-danger small text-nowrap">Mark to remove</label>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Right Column: Similar Products ─────────────────────────── -->
+    <div class="col-lg-4">
+
+      <!-- Current Similar Products -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold py-3">
+          <i class="bi bi-diagram-2 me-2"></i>Similar Products
+          <span class="badge bg-secondary ms-1"><%= similarProducts.length %></span>
+        </div>
+        <div class="card-body p-0">
+          <% if (similarProducts.length === 0) { %>
+          <p class="text-muted small m-3">No similar products linked yet.</p>
+          <% } %>
+          <% similarProducts.forEach(sp => { %>
+          <div class="d-flex align-items-center gap-2 border-bottom p-3">
+            <input type="checkbox" class="form-check-input flex-shrink-0"
+                   name="deleteSimilar" value="<%= sp.product_id %>">
+            <div class="flex-grow-1">
+              <div class="fw-semibold small"><%= sp.title %></div>
+              <div class="text-muted small">
+                <% if (sp.price !== null) { %>
+                  <%= Number(sp.price).toFixed(2) %>
+                <% } else { %>N/A<% } %>
+              </div>
+            </div>
+            <label class="text-danger small text-nowrap">✕ remove</label>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Other Products (to add as similar) -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold py-3">
+          <i class="bi bi-plus-square me-2"></i>Add Similar
+          <span class="badge bg-secondary ms-1"><%= otherProducts.length %></span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small mb-2">Check to add as similar:</p>
+          <div class="similar-checkbox-list">
+            <% if (otherProducts.length === 0) { %>
+            <p class="text-muted small mb-0">No other products available.</p>
+            <% } %>
+            <% otherProducts.forEach(op => { %>
+            <div class="form-check py-1 border-bottom">
+              <input class="form-check-input" type="checkbox"
+                     name="addSimilar" value="<%= op.product_id %>"
+                     id="add-<%= op.product_id %>">
+              <label class="form-check-label small" for="add-<%= op.product_id %>">
+                <span class="fw-semibold"><%= op.title %></span>
+                <% if (op.price !== null) { %>
+                  <span class="text-muted"> – <%= Number(op.price).toFixed(2) %></span>
+                <% } %>
+              </label>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="d-grid">
+        <button type="submit" class="btn btn-dark btn-lg">
+          <i class="bi bi-floppy me-2"></i>Save changes
+        </button>
+      </div>
+
+    </div>
+  </div>
+</form>

@@ -1,0 +1,17 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="/admin/products">
+      <i class="bi bi-shop me-2"></i>Shop Admin
+    </a>
+    <% if (isAuthenticated) { %>
+    <div class="navbar-nav ms-auto flex-row gap-3 align-items-center">
+      <a class="nav-link text-white" href="/admin/new-product">
+        <i class="bi bi-plus-circle me-1"></i>Add product
+      </a>
+      <a class="nav-link text-white-50" href="/admin/logout">
+        <i class="bi bi-box-arrow-right me-1"></i>Logout
+      </a>
+    </div>
+    <% } %>
+  </div>
+</nav>
